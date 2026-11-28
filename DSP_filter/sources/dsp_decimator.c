@@ -183,12 +183,8 @@ esp_err_t dsp_decimator_process(
 
             for (size_t k = 0; k < M; k++)
             {
-                const float sample_a = current[-(ptrdiff_t)k];
-
-                const float sample_b =
-                    current[-(ptrdiff_t)(N - 1 - k)];
-
-                acc += coeffs[k] * (sample_a + sample_b);
+                acc += coeffs[k] * (current[-(ptrdiff_t)k] + current[-(ptrdiff_t)(N - 1 - k)]);
+                //  wspolczynnik * (       x[n-k]          +              x[n-(N-1-k)]       )
             }
 
             /*
