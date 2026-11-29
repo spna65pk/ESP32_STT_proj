@@ -1,14 +1,10 @@
 // file to input header for getters of input values for coefficients of FIR filter for audio processing
 // of speech signal.
 
-#define P_DECIM_LEN  261
-#define P_DECIM_HALF 131   /* h[0..M], M = (LEN-1)/2 */
-
-#define P_HP_LEN  511
-#define P_HP_HALF 256   /* h[0..M], M = (LEN-1)/2 */
+#include "dsp_coeff_speech_n_audio.h"
 
 // high-pass filter
-static const float fir_hp_half[P_HP_HALF] = {
+static const float fir_hp_half[P_HP_SPEECH_HALF] = {
   -4.369575900e-04f,
   -4.381025383e-04f,
   -4.387808290e-04f,
@@ -269,7 +265,7 @@ static const float fir_hp_half[P_HP_HALF] = {
 
 
 // low-pass filter for decimation
-static const float fir_decim_half[P_DECIM_HALF] = {
+static const float fir_decim_half[P_DECIM_SPEECH_HALF] = {
   -1.576951201e-05f,
   1.913792111e-19f,
   2.209971159e-05f,

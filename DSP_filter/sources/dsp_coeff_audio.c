@@ -1,16 +1,12 @@
 // file to input header for getters of values for coefficients of FIR filter for audio processing
 // of signals 20Hz - 20kHz.
 
-#define P_HP_LEN  1073
-#define P_HP_HALF 537   /* h[0..M], M = (LEN-1)/2 */
-
-#define P_LP_LEN  23
-#define P_LP_HALF 12   /* h[0..M], M = (LEN-1)/2 */
+#include "dsp_coeff_speech_n_audio.h"
 
 
 
 // low-pass filter
-static const float fir_lp_half[P_LP_HALF] = {
+static const float fir_lp_half[P_LP_AUDIO_HALF] = {
   9.569987206e-04f,
   -5.211219955e-03f,
   1.150071311e-02f,
@@ -27,7 +23,7 @@ static const float fir_lp_half[P_LP_HALF] = {
 
 
 // high-pass filter
-static const float fir_hp_half[P_HP_HALF] = {
+static const float fir_hp_half[P_HP_AUDIO_HALF] = {
   -5.879714811e-05f,
   -5.867095636e-05f,
   -5.851767485e-05f,
