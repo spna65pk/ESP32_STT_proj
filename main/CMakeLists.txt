@@ -3,6 +3,9 @@ idf_component_register(
         "main.c"
         "../code_ICS43434/sources/ics43434.c"
         "../DSP_filter/sources/dsp_filter.c"
+        "../DSP_filter/sources/dsp_decimator.c"
+        "../DSP_filter/sources/dsp_audio_chain.c"
+        "../DSP_filter/sources/dsp_symmetric_FIR_filter.c"
         "../Audio_stats/sources/audio_stats_serial.c"
         "../FFT/sources/fft.c"
 
@@ -12,6 +15,7 @@ idf_component_register(
         "../DSP_filter/headers"
         "../Audio_stats/headers/"
         "../FFT/headers"
+        
 
     REQUIRES
         esp_driver_i2s

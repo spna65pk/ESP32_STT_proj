@@ -64,13 +64,14 @@ size_t dsp_decimator_output_count(
     const dsp_decimator_t *decimator,
     size_t input_count)
 {
-    size_t decimation_factor = decimator->decimation_factor;
     if (decimator == NULL ||
         !decimator->initialized ||
-        decimation_factor == 0)
+        decimator->decimation_factor == 0)
     {
         return 0;
     }
+
+    const size_t decimation_factor = decimator->decimation_factor;
 
     if (input_count == 0)
     {
@@ -265,3 +266,4 @@ esp_err_t dsp_decimator_deinit(dsp_decimator_t *decimator)
 
     return ESP_OK;
 }
+
