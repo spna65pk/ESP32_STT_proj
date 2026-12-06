@@ -6,6 +6,8 @@ idf_component_register(
         "../DSP_filter/sources/dsp_decimator.c"
         "../DSP_filter/sources/dsp_audio_chain.c"
         "../DSP_filter/sources/dsp_symmetric_FIR_filter.c"
+        "../DSP_filter/sources/dsp_coeff_audio.c"
+        "../DSP_filter/sources/dsp_coeff_speech.c"
         "../Audio_stats/sources/audio_stats_serial.c"
         "../FFT/sources/fft.c"
 
@@ -20,4 +22,5 @@ idf_component_register(
     REQUIRES
         esp_driver_i2s
         esp_driver_gpio
+        esp_driver_usb_serial_jtag
 )

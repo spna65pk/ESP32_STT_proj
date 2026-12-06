@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.16)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(Test_proj)
-
+idf_build_set_property(COMPILE_OPTIONS "-Wno-error=unused-const-variable" APPEND)
 #always use then : 
 # $env:IDF_PATH = "C:\esp\v6.1\esp-idf" 
 # in terminal

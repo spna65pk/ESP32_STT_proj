@@ -3,6 +3,8 @@
 
 #include "dsp_coeff_speech_n_audio.h"
 
+#include <stdbool.h>
+
 // high-pass filter
 static const float fir_hp_half[P_HP_SPEECH_HALF] = {
   -4.369575900e-04f,
@@ -398,3 +400,23 @@ static const float fir_decim_half[P_DECIM_SPEECH_HALF] = {
   2.756121041e-01f,
   3.333315040e-01f,
 };
+
+const float *fir_lpf_speech_get_coefficients(void)
+{
+    return fir_decim_half;
+}
+
+size_t fir_lpf_speech_get_coeff_count(void)
+{
+    return P_DECIM_SPEECH_LEN;
+}
+
+const float *fir_hpf_speech_get_coefficients(void)
+{
+    return fir_hp_half;
+}
+
+size_t fir_hpf_speech_get_coeff_count(void)
+{
+    return P_HP_SPEECH_HALF;
+}

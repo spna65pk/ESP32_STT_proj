@@ -10,19 +10,22 @@
 
 
 /**
- * Odczytuje dane z mikrofonu, konwertuje je do float,
+ * Odczytuje dane z mikrofonu, konwertuje je do signed PCM24 i float,
  * wykonuje filtracje LPF i decymacje, a nastepnie filtracje HPF.
  *
  * decimator          - zainicjalizowany kontekst decymatora
  * highpass           - zainicjalizowany kontekst symetrycznego filtra HPF
  * raw_buffer         - bufor na surowe dane I2S
+ * s24_buffer         - bufor na skonwertowane probki PCM24
  * input_buffer       - bufor na skonwertowane dane float
- * input_capacity     - pojemnosc raw_buffer i input_buffer
+ * input_capacity     - pojemnosc raw_buffer, s24_buffer i input_buffer
  * decimated_buffer   - bufor na probki pomiedzy decymatorem i HPF;
  *                      dostepny do obliczen statystyk tego etapu
  * decimated_capacity - pojemnosc decimated_buffer
  * output_buffer      - bufor na probki po filtracji HPF
  * output_capacity    - pojemnosc output_buffer
+ * input_count        - liczba probek odczytanych z mikrofonu
+ * decimated_count    - liczba probek wygenerowanych przez decymator
  * output_count       - liczba probek wyjsciowych po filtracji HPF
  * timeout_ms         - timeout odczytu I2S
  */
@@ -31,6 +34,7 @@ esp_err_t dsp_audio_chain_process(
     dsp_symmetric_fir_t *highpass,
 
     int32_t *raw_buffer,
+    int32_t *s24_buffer,
     float *input_buffer,
     size_t input_capacity,
 
@@ -40,6 +44,8 @@ esp_err_t dsp_audio_chain_process(
     float *output_buffer,
     size_t output_capacity,
 
+    size_t *input_count,
+    size_t *decimated_count,
     size_t *output_count,
 
     uint32_t timeout_ms

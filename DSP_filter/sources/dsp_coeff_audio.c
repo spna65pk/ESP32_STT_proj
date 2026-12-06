@@ -3,6 +3,7 @@
 
 #include "dsp_coeff_speech_n_audio.h"
 
+#include <stdbool.h>
 
 
 // low-pass filter
@@ -562,3 +563,37 @@ static const float fir_hp_half[P_HP_AUDIO_HALF] = {
   -4.166527107e-03f,
   9.958333333e-01f,
 };
+
+static float fir_lp_full[P_LP_AUDIO_LEN];
+static bool fir_lp_full_initialized;
+
+const float *fir_lpf_audio_get_coefficients(void)
+{
+    if (!fir_lp_full_initialized)
+    {
+        for (size_t i = 0; i < P_LP_AUDIO_HALF; i++)
+        {
+            fir_lp_full[i] = fir_lp_half[i];
+            fir_lp_full[P_LP_AUDIO_LEN - 1 - i] = fir_lp_half[i];
+        }
+
+        fir_lp_full_initialized = true;
+    }
+
+    return fir_lp_full;
+}
+
+size_t fir_lpf_audio_get_coeff_count(void)
+{
+    return P_LP_AUDIO_LEN;
+}
+
+const float *fir_hpf_audio_get_coefficients(void)
+{
+    return fir_hp_half;
+}
+
+size_t fir_hpf_audio_get_coeff_count(void)
+{
+    return P_HP_AUDIO_HALF;
+}
