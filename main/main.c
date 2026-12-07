@@ -29,7 +29,8 @@ enum
     FRAME_S24 = 3,
     FRAME_ZERO_STUFFED = 4,
     FRAME_DONE = 5,
-    FRAME_ERROR = 6
+    FRAME_ERROR = 6,
+    FRAME_HPF = 7
 };
 
 static dsp_decimator_t s_decimator;
@@ -279,6 +280,15 @@ static esp_err_t run_capture(void)
                 first_decimated_index,
                 s_decimated_buffer,
                 decimated_payload_size
+            );
+        }
+        if (err == ESP_OK)
+        {
+            err = send_frame(
+                FRAME_HPF,
+                first_decimated_index,
+                s_output_buffer,
+                (uint16_t)(output_count * sizeof(float))
             );
         }
         if (err != ESP_OK)

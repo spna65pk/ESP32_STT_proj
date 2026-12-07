@@ -22,6 +22,7 @@ FRAME_S24 = 3
 FRAME_ZERO_STUFFED = 4
 FRAME_DONE = 5
 FRAME_ERROR = 6
+FRAME_HPF = 7
 
 # Ile dłużej niż teoretyczny czas nagrania tolerujemy, zanim ostrzeżemy.
 TIME_TOLERANCE_S = 0.5
@@ -152,6 +153,7 @@ def receive(port, timeout):
     chunks = {FRAME_RAW: [], FRAME_S24: []}
     next_index = {FRAME_RAW: 0, FRAME_S24: 0}
     dec_chunks = []          # (first_index, float32 array)
+    hpf_chunks = []          # float32 array
     last_dec_index = -1
 
     while True:
@@ -190,6 +192,12 @@ def receive(port, timeout):
                     raise RuntimeError("Overlapping decimated sample frames")
                 last_dec_index = first_index + (len(arr) - 1) * decimation
                 dec_chunks.append((first_index, arr))
+
+        elif frame_type == FRAME_HPF:
+            if len(payload) % 4:
+                raise RuntimeError("Invalid sample payload length")
+            hpf_chunks.append(np.frombuffer(payload, dtype="<f4"))
+
         else:
             raise RuntimeError("Unexpected frame type {}".format(frame_type))
 
@@ -203,6 +211,7 @@ def receive(port, timeout):
 
     raw = np.concatenate(chunks[FRAME_RAW])
     s24 = np.concatenate(chunks[FRAME_S24])
+    
 
     expected_dec = (total + decimation - 1) // decimation
     dec_values = np.concatenate([a for _, a in dec_chunks]) if dec_chunks else np.empty(0, "<f4")
@@ -212,7 +221,11 @@ def receive(port, timeout):
                 len(dec_values), expected_dec
             )
         )
-
+    
+    hpf_values = np.concatenate(hpf_chunks) if hpf_chunks else np.empty(0, "<f4")
+    if len(hpf_values) != expected_dec:
+        raise RuntimeError("Incomplete HPF stream")
+    
     # Zero-stuffing: wartości na indeksach będących wielokrotnością decimation.
     zero_stuffed = np.zeros(total, dtype=np.float32)
     for first_index, arr in dec_chunks:
@@ -226,6 +239,7 @@ def receive(port, timeout):
         "raw": raw,
         "s24": s24,
         "dec": dec_values,
+        "hpf": hpf_values,
         "zero_stuffed": zero_stuffed,
         "elapsed": t_end - t_start,
     }
@@ -284,14 +298,15 @@ def capture(port_name, output_root, timeout):
     capture_dir.mkdir(parents=True, exist_ok=False)
 
     print("Odebrano, zapisuję pliki...", flush=True)
+    fs_dec = data["sample_rate"] // data["decimation"]
+
     save_csv(capture_dir / "raw.csv", data["raw"])
     save_csv(capture_dir / "converted_s24.csv", data["s24"])
     save_csv(capture_dir / "decimated_zero_stuffed_48k.csv", data["zero_stuffed"], ".9g")
-    save_wav(
-        capture_dir / "decimated_16k.wav",
-        data["dec"],
-        data["sample_rate"] // data["decimation"],
-    )
+    save_csv(capture_dir / "hpf_16k.csv", data["hpf"], ".9g")
+
+    save_wav(capture_dir / "decimated_16k.wav", data["dec"], fs_dec)
+    save_wav(capture_dir / "hpf_16k.wav", data["hpf"], fs_dec)
 
     print(
         "Saved {} samples at {} Hz (decimation factor {}) to {}{}".format(
