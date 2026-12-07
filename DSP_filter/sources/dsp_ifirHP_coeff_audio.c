@@ -1,14 +1,6 @@
-/* HPF IFIR @ 48000 Hz: HP = z^-D - G(z^L)*I(z); L = 20, Ng = 115, Ni = 73, D = 1176 */
-#define P_HPI_L      20   // współczynnik skalowania filtra (ile zer pomiędzy wstawiamy)
-#define P_HPI_NG     115  // rząd pierwszego filtra w kaskadzie G(z^L)
-#define P_HPI_NI     73   // rząd drugiego filra w kaskadzie I(z), usuwa obrazy
-#define P_HPI_MG     57   // liczba wspólczynników folded FIR dla G(z^L)
-#define P_HPI_MI     36   // liczba współczynników folded FIR dla I(z)
-#define P_HPI_DELAY  1176 //opóźnienie próbki wejściowej od której odejmujemy wyjście IFIR
-#define P_HPI_XLEN   4096 // długość buforu X (wejściowy dla Gz^L))   
-#define P_HPI_SLEN   256  // długość buforu S (wejściowy dla I(z))
+#include "dsp_ifirHP_coeff.h"
 
-static const float fir_hpi_g_half[P_HPI_MG+1] = {
+static const float fir_hpi_g_half[] = {
   2.070532817e-05f,
   -2.335853938e-05f,
   -8.900023864e-05f,
@@ -68,7 +60,7 @@ static const float fir_hpi_g_half[P_HPI_MG+1] = {
   7.025267991e-02f,
   7.088644693e-02f,
 };
-static const float fir_hpi_i_half[P_HPI_MI+1] = {
+static const float fir_hpi_i_half[] = {
   -1.985100640e-04f,
   -3.255196610e-04f,
   -4.892958898e-04f,
@@ -107,3 +99,23 @@ static const float fir_hpi_i_half[P_HPI_MI+1] = {
   4.824064317e-02f,
   4.851488947e-02f,
 };
+
+const float *fir_hpi_g_audio_get_coefficients(void)
+{
+    return fir_hpi_g_half;
+}
+
+size_t fir_hpi_g_audio_get_coeff_count(void)
+{
+    return sizeof(fir_hpi_g_half) / sizeof(fir_hpi_g_half[0]);
+}
+
+const float *fir_hpi_i_audio_get_coefficients(void)
+{
+    return fir_hpi_i_half;
+}
+
+size_t fir_hpi_i_audio_get_coeff_count(void)
+{
+    return sizeof(fir_hpi_i_half) / sizeof(fir_hpi_i_half[0]);
+}

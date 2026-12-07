@@ -8,6 +8,8 @@ idf_component_register(
         "../DSP_filter/sources/dsp_symmetric_FIR_filter.c"
         "../DSP_filter/sources/dsp_coeff_audio.c"
         "../DSP_filter/sources/dsp_coeff_speech.c"
+        "../DSP_filter/sources/dsp_ifirHP_coeff_speech.c"
+        "../DSP_filter/sources/dsp_ifirHP_coeff_audio.c"
         "../Audio_stats/sources/audio_stats_serial.c"
         "../FFT/sources/fft.c"
 
