@@ -22,6 +22,7 @@ typedef enum {
     ICS43434_SLOT_RIGHT             // pin LR mikrofonu = VDD
 } ics43434_slot_t;
 
+uint32_t ics43434_get_overflow_count(void);
 
 typedef struct {
     int bclk_gpio;

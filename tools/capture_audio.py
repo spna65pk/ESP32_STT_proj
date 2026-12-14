@@ -23,6 +23,7 @@ FRAME_ZERO_STUFFED = 4
 FRAME_DONE = 5
 FRAME_ERROR = 6
 FRAME_HPF = 7
+FRAME_STATS = 8
 
 # Ile dłużej niż teoretyczny czas nagrania tolerujemy, zanim ostrzeżemy.
 TIME_TOLERANCE_S = 0.5
@@ -155,6 +156,7 @@ def receive(port, timeout):
     dec_chunks = []          # (first_index, float32 array)
     hpf_chunks = []          # float32 array
     last_dec_index = -1
+    overflows = None
 
     while True:
         frame_type, first_index, payload = reader.read_frame(timeout)
@@ -197,7 +199,11 @@ def receive(port, timeout):
             if len(payload) % 4:
                 raise RuntimeError("Invalid sample payload length")
             hpf_chunks.append(np.frombuffer(payload, dtype="<f4"))
-
+        
+        elif frame_type == FRAME_STATS:
+            if len(payload) != 4:
+                raise RuntimeError("Invalid stats payload")
+            overflows = struct.unpack("<I", payload)[0]
         else:
             raise RuntimeError("Unexpected frame type {}".format(frame_type))
 
@@ -242,11 +248,22 @@ def receive(port, timeout):
         "hpf": hpf_values,
         "zero_stuffed": zero_stuffed,
         "elapsed": t_end - t_start,
+        "overflows": overflows,
     }
 
 
 def check_quality(data):
     ok = True
+
+    ovf = data["overflows"]
+    if ovf is None:
+        print("Brak statystyk przepełnień z ESP.")
+    elif ovf > 0:
+        ok = False
+        print("OSTRZEŻENIE: DMA I2S przepełniło się {} razy, próbki zostały zgubione.".format(ovf))
+    else:
+        print("Przepełnienia DMA I2S: 0 (brak utraty próbek).")
+
     expected = data["total"] / data["sample_rate"]
     elapsed = data["elapsed"]
     print("Czas transmisji: {:.2f} s (oczekiwane ~{:.2f} s)".format(elapsed, expected))

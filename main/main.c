@@ -30,7 +30,8 @@ enum
     FRAME_ZERO_STUFFED = 4,
     FRAME_DONE = 5,
     FRAME_ERROR = 6,
-    FRAME_HPF = 7
+    FRAME_HPF = 7,
+    FRAME_STATS = 8
 };
 
 static dsp_decimator_t s_decimator;
@@ -41,8 +42,8 @@ static int32_t s_s24_buffer[READ_SAMPLES];
 static float s_input_buffer[READ_SAMPLES];
 static float s_decimated_buffer[READ_SAMPLES];
 static float s_output_buffer[READ_SAMPLES];
-static float s_decimator_state[2 * P_LP_AUDIO_LEN];
-static float s_highpass_state[2 * P_HP_AUDIO_LEN];
+static float s_decimator_state[2 * P_DECIM_SPEECH_LEN];
+static float s_highpass_state[2 * P_HP_SPEECH_LEN];
 
 static esp_err_t usb_write_all(const void *data, size_t size)
 {
@@ -136,9 +137,9 @@ static esp_err_t initialize_audio_pipeline(ics43434_config_t *config)
 
     err = dsp_decimator_init(
         &s_decimator,
-        fir_lpf_audio_get_coefficients(),
+        fir_lpf_speech_get_coefficients(),
         s_decimator_state,
-        fir_lpf_audio_get_coeff_count(),
+        fir_lpf_speech_get_coeff_count(),
         DECIMATION_FACTOR
     );
     if (err != ESP_OK)
@@ -149,9 +150,9 @@ static esp_err_t initialize_audio_pipeline(ics43434_config_t *config)
 
     err = dsp_symmetric_fir_init(
         &s_highpass,
-        fir_hpf_audio_get_coefficients(),
+        fir_hpf_speech_get_coefficients(),
         s_highpass_state,
-        P_HP_AUDIO_LEN
+        fir_hpf_speech_get_coeff_count()
     );
     if (err != ESP_OK)
     {
@@ -299,7 +300,16 @@ static esp_err_t run_capture(void)
         samples_captured += input_count;
     }
 
-cleanup:
+cleanup:    
+    {
+        uint8_t stats[4];
+        put_u32_le(stats, ics43434_get_overflow_count());
+        if (err == ESP_OK)
+        {
+            err = send_frame(FRAME_STATS, 0, stats, sizeof(stats));
+        }
+    }
+
     err = deinitialize_audio_pipeline(err);
     if (err != ESP_OK)
     {

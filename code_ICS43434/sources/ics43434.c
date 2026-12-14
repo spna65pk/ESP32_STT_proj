@@ -12,6 +12,23 @@
 
 static const char *TAG = "ics43434";
 static i2s_chan_handle_t s_rx_handle = NULL;
+static volatile uint32_t s_overflow_count = 0;
+
+static bool IRAM_ATTR on_rx_overflow(i2s_chan_handle_t handle,
+                                     i2s_event_data_t *event,
+                                     void *user_ctx)
+{
+    (void)handle;
+    (void)event;
+    (void)user_ctx;
+    s_overflow_count++;
+    return false;
+}
+
+uint32_t ics43434_get_overflow_count(void)
+{
+    return s_overflow_count;
+}
 
 static bool ics43434_rate_valid(ics43434_power_mode_t mode, uint32_t fs)
 {
@@ -138,6 +155,18 @@ esp_err_t ics43434_init(const ics43434_config_t *config)
         &std_config
     );
 
+    if (err != ESP_OK) {
+        i2s_del_channel(s_rx_handle);
+        s_rx_handle = NULL;
+        return err;
+    }
+
+    s_overflow_count = 0;
+
+    i2s_event_callbacks_t cbs = {
+        .on_recv_q_ovf = on_rx_overflow,
+    };
+    err = i2s_channel_register_event_callback(s_rx_handle, &cbs, NULL);
     if (err != ESP_OK) {
         i2s_del_channel(s_rx_handle);
         s_rx_handle = NULL;

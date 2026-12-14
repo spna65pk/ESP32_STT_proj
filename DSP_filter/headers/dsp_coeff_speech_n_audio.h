@@ -4,11 +4,11 @@
 #include <stddef.h>
 
 /* FIR filter lengths */
-#define P_DECIM_SPEECH_LEN  261
-#define P_DECIM_SPEECH_HALF 131   /* h[0..M], M = (LEN-1)/2 */
+#define P_DECIM_SPEECH_LEN  537
+#define P_DECIM_SPEECH_HALF 269   /* h[0..M], M = (LEN-1)/2 */
 
-#define P_HP_SPEECH_LEN  511
-#define P_HP_SPEECH_HALF 256   /* h[0..M], M = (LEN-1)/2 */
+#define P_HP_SPEECH_LEN  571
+#define P_HP_SPEECH_HALF 286   /* h[0..M], M = (LEN-1)/2 */
 
 
 #define P_HP_AUDIO_LEN  1073
@@ -16,7 +16,6 @@
 
 #define P_LP_AUDIO_LEN  23
 #define P_LP_AUDIO_HALF 12   /* h[0..M], M = (LEN-1)/2 */
-
 
 
 
@@ -34,5 +33,7 @@ size_t fir_lpf_speech_get_coeff_count(void);
 
 const float *fir_hpf_speech_get_coefficients(void);
 size_t fir_hpf_speech_get_coeff_count(void);
+size_t fir_hpf_speech_get_half_coeff_count(void);
+
 
 #endif /* FIR_COEFFICIENTS_H */
