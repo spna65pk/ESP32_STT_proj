@@ -23,9 +23,9 @@
 #define P_HPI_AUDIO_XLEN             4096
 #define P_HPI_AUDIO_SLEN             256
 
-const float *fir_hpi_g_speech_get_coefficients(void);
-size_t fir_hpi_g_speech_get_coeff_count(void);
-const float *fir_hpi_i_speech_get_coefficients(void);
+const float *fir_hpi_g_speech_get_half_coefficients(void);
+size_t fir_hpi_g_speech_get_half_coeff_count(void);
+const float *fir_hpi_i_speech_get_half_coefficients(void);
 size_t fir_hpi_i_speech_get_coeff_count(void);
 
 const float *fir_hpi_g_audio_get_coefficients(void);

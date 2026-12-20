@@ -6,7 +6,7 @@
 
 #include "esp_err.h"
 #include "dsp_decimator.h"
-#include "dsp_symmetric_FIR_filter.h"
+#include "dsp_filter_IFIR.h"
 
 
 /**
@@ -14,7 +14,7 @@
  * wykonuje filtracje LPF i decymacje, a nastepnie filtracje HPF.
  *
  * decimator          - zainicjalizowany kontekst decymatora
- * highpass           - zainicjalizowany kontekst symetrycznego filtra HPF
+ * highpass           - zainicjalizowany kontekst filtra IFIR HPF
  * raw_buffer         - bufor na surowe dane I2S
  * s24_buffer         - bufor na skonwertowane probki PCM24
  * input_buffer       - bufor na skonwertowane dane float
@@ -31,7 +31,7 @@
  */
 esp_err_t dsp_audio_chain_process(
     dsp_decimator_t *decimator,
-    dsp_symmetric_fir_t *highpass,
+    dsp_ifir_hpf_t *highpass,
 
     int32_t *raw_buffer,
     int32_t *s24_buffer,

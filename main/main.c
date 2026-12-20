@@ -4,7 +4,8 @@
 
 #include "driver/usb_serial_jtag.h"
 #include "dsp_audio_chain.h"
-#include "dsp_coeff_speech_n_audio.h"
+#include "dsp_filter_IFIR.h"
+#include "dsp_ifirHP_coeff.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -35,7 +36,7 @@ enum
 };
 
 static dsp_decimator_t s_decimator;
-static dsp_symmetric_fir_t s_highpass;
+static dsp_ifir_hpf_t s_highpass;
 
 static int32_t s_raw_buffer[READ_SAMPLES];
 static int32_t s_s24_buffer[READ_SAMPLES];
@@ -43,7 +44,12 @@ static float s_input_buffer[READ_SAMPLES];
 static float s_decimated_buffer[READ_SAMPLES];
 static float s_output_buffer[READ_SAMPLES];
 static float s_decimator_state[2 * P_DECIM_SPEECH_LEN];
-static float s_highpass_state[2 * P_HP_SPEECH_LEN];
+static float s_ifir_x_state[DSP_IFIR_HPF_X_STATE_LEN(
+    P_HPI_SPEECH_NG,
+    P_HPI_SPEECH_L,
+    P_HPI_SPEECH_NI
+)];
+static float s_ifir_y_state[DSP_IFIR_HPF_Y_STATE_LEN(P_HPI_SPEECH_NI)];
 
 static esp_err_t usb_write_all(const void *data, size_t size)
 {
@@ -148,11 +154,17 @@ static esp_err_t initialize_audio_pipeline(ics43434_config_t *config)
         return err;
     }
 
-    err = dsp_symmetric_fir_init(
+    err = dsp_ifir_hpf_init(
         &s_highpass,
-        fir_hpf_speech_get_coefficients(),
-        s_highpass_state,
-        fir_hpf_speech_get_coeff_count()
+        fir_hpi_g_speech_get_half_coefficients(),
+        P_HPI_SPEECH_NG,
+        P_HPI_SPEECH_L,
+        fir_hpi_i_speech_get_half_coefficients(),
+        P_HPI_SPEECH_NI,
+        s_ifir_x_state,
+        sizeof(s_ifir_x_state) / sizeof(s_ifir_x_state[0]),
+        s_ifir_y_state,
+        sizeof(s_ifir_y_state) / sizeof(s_ifir_y_state[0])
     );
     if (err != ESP_OK)
     {
@@ -165,7 +177,7 @@ static esp_err_t initialize_audio_pipeline(ics43434_config_t *config)
 
 static esp_err_t deinitialize_audio_pipeline(esp_err_t result)
 {
-    esp_err_t err = dsp_symmetric_fir_deinit(&s_highpass);
+    esp_err_t err = dsp_ifir_hpf_deinit(&s_highpass);
     if (result == ESP_OK && err != ESP_OK)
     {
         result = err;

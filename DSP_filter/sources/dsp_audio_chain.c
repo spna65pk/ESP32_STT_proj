@@ -10,7 +10,7 @@
 
 esp_err_t dsp_audio_chain_process(
     dsp_decimator_t *decimator,
-    dsp_symmetric_fir_t *highpass,
+    dsp_ifir_hpf_t *highpass,
     int32_t *raw_buffer,
     int32_t *s24_buffer,
     float *input_buffer,
@@ -84,7 +84,7 @@ esp_err_t dsp_audio_chain_process(
     }
 
     // Statystyki probek posrednich mozna obliczyc przed tym krokiem.
-    return dsp_symmetric_fir_process(
+    return dsp_ifir_hpf_process(
         highpass,
         decimated_buffer,
         *decimated_count,

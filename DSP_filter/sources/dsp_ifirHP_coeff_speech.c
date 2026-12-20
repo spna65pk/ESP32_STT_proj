@@ -93,7 +93,7 @@ static const float fir_hpi_i_half[] = {
   9.677391191e-02f,
 };
 
-const float *fir_hpi_g_speech_get_coefficients(void)
+const float *fir_hpi_g_speech_get_half_coefficients(void)
 {
     return fir_hpi_g_half;
 }
@@ -103,12 +103,12 @@ size_t fir_hpi_g_speech_get_coeff_count(void)
     return sizeof(fir_hpi_g_half) / sizeof(fir_hpi_g_half[0]);
 }
 
-const float *fir_hpi_i_speech_get_coefficients(void)
+const float *fir_hpi_i_speech_get_half_coefficients(void)
 {
     return fir_hpi_i_half;
 }
 
-size_t fir_hpi_i_speech_get_coeff_count(void)
+size_t fir_hpi_i_speech_get_half_coeff_count(void)
 {
     return sizeof(fir_hpi_i_half) / sizeof(fir_hpi_i_half[0]);
 }
