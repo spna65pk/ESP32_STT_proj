@@ -8,7 +8,17 @@
 #include "dsp_decimator.h"
 #include "dsp_filter_IFIR.h"
 
+typedef struct {
+    uint64_t post_cycles;
+    uint64_t hpf_cycles;
+    uint64_t hpf_samples;
+    uint32_t blocks;
+    uint32_t post_max_cycles;
+    uint32_t hpf_max_cycles;
+} dsp_chain_timing_t;
 
+void dsp_audio_chain_timing_reset(void);
+void dsp_audio_chain_timing_get(dsp_chain_timing_t *out);
 /**
  * Odczytuje dane z mikrofonu, konwertuje je do signed PCM24 i float,
  * wykonuje filtracje LPF i decymacje, a nastepnie filtracje HPF.

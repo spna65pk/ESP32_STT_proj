@@ -1,12 +1,21 @@
-
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "esp_err.h"
+#include "esp_cpu.h"
 
 #include "ics_43434.h"
 #include "dsp_decimator.h"
 #include "dsp_audio_chain.h"
+
+
+
+
+static dsp_chain_timing_t s_timing;
+
+void dsp_audio_chain_timing_reset(void) { memset(&s_timing, 0, sizeof(s_timing)); }
+void dsp_audio_chain_timing_get(dsp_chain_timing_t *out) { *out = s_timing; }
 
 esp_err_t dsp_audio_chain_process(
     dsp_decimator_t *decimator,
@@ -58,7 +67,8 @@ esp_err_t dsp_audio_chain_process(
     {
         return err;
     }
-
+    
+    const uint32_t t_post0 = esp_cpu_get_cycle_count();
     *input_count = samples_read;
 
     // Konwersja PCM 24-bit -> znormalizowany float.
@@ -83,8 +93,9 @@ esp_err_t dsp_audio_chain_process(
         return err;
     }
 
-    // Statystyki probek posrednich mozna obliczyc przed tym krokiem.
-    return dsp_ifir_hpf_process(
+        const uint32_t t_hpf0 = esp_cpu_get_cycle_count();
+
+    err = dsp_ifir_hpf_process(
         highpass,
         decimated_buffer,
         *decimated_count,
@@ -92,4 +103,21 @@ esp_err_t dsp_audio_chain_process(
         output_capacity,
         output_count
     );
+
+    const uint32_t t_hpf1 = esp_cpu_get_cycle_count();
+
+    if (err == ESP_OK)
+    {
+        const uint32_t hpf_c  = t_hpf1 - t_hpf0;
+        const uint32_t post_c = t_hpf1 - t_post0;
+
+        s_timing.post_cycles += post_c;
+        s_timing.hpf_cycles  += hpf_c;
+        s_timing.hpf_samples += *decimated_count;
+        s_timing.blocks++;
+        if (post_c > s_timing.post_max_cycles) s_timing.post_max_cycles = post_c;
+        if (hpf_c  > s_timing.hpf_max_cycles)  s_timing.hpf_max_cycles  = hpf_c;
+    }
+
+    return err;
 }

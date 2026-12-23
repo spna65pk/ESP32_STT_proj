@@ -24,6 +24,7 @@ FRAME_DONE = 5
 FRAME_ERROR = 6
 FRAME_HPF = 7
 FRAME_STATS = 8
+FRAME_TIMING = 9
 
 # Ile dłużej niż teoretyczny czas nagrania tolerujemy, zanim ostrzeżemy.
 TIME_TOLERANCE_S = 0.5
@@ -157,7 +158,8 @@ def receive(port, timeout):
     hpf_chunks = []          # float32 array
     last_dec_index = -1
     overflows = None
-
+    timing = None
+    
     while True:
         frame_type, first_index, payload = reader.read_frame(timeout)
 
@@ -204,6 +206,18 @@ def receive(port, timeout):
             if len(payload) != 4:
                 raise RuntimeError("Invalid stats payload")
             overflows = struct.unpack("<I", payload)[0]
+            
+        elif frame_type == FRAME_TIMING:
+                    if len(payload) != 52:
+                        raise RuntimeError("Invalid timing payload")
+                    (cpu_hz, blocks, call_max, post_max, hpf_max,
+                     call_sum, post_sum, hpf_sum, hpf_smp) = struct.unpack("<IIIIIQQQQ", payload)
+                    timing = {
+                        "cpu_hz": cpu_hz, "blocks": blocks,
+                        "call_max": call_max, "post_max": post_max, "hpf_max": hpf_max,
+                        "call_sum": call_sum, "post_sum": post_sum,
+                        "hpf_sum": hpf_sum, "hpf_samples": hpf_smp,
+                    }        
         else:
             raise RuntimeError("Unexpected frame type {}".format(frame_type))
 
@@ -249,6 +263,7 @@ def receive(port, timeout):
         "zero_stuffed": zero_stuffed,
         "elapsed": t_end - t_start,
         "overflows": overflows,
+        "timing": timing,
     }
 
 
@@ -300,6 +315,24 @@ def save_wav(path, x, fs):
         w.setframerate(fs)
         w.writeframes(x16.tobytes())
 
+def report_timing(data, capture_dir=None):
+    t = data["timing"]
+    if t is None or t["blocks"] == 0:
+        print("Brak ramki z pomiarem czasu.")
+        return
+    us = lambda c: 1e6 * c / t["cpu_hz"]
+    b = t["blocks"]
+    lines = [
+        "CPU {:.0f} MHz, bloków: {}".format(t["cpu_hz"] / 1e6, b),
+        "Całe wywołanie (z czekaniem na I2S): śr. {:.1f} us, max {:.1f} us".format(us(t["call_sum"] / b), us(t["call_max"])),
+        "Po odczycie (konw.+decym.+HPF):      śr. {:.1f} us, max {:.1f} us".format(us(t["post_sum"] / b), us(t["post_max"])),
+        "Tylko HPF:                           śr. {:.1f} us/blok, max {:.1f} us, {:.1f} cykli/próbkę".format(
+            us(t["hpf_sum"] / b), us(t["hpf_max"]), t["hpf_sum"] / t["hpf_samples"]),
+    ]
+    print("\n".join(lines))
+    if capture_dir is not None:
+        (capture_dir / "timing.txt").write_text("\n".join(lines), encoding="utf-8")
+
 
 def capture(port_name, output_root, timeout):
     print("Czekam na ESP (zresetuj płytkę, jeśli to trwa)...", flush=True)
@@ -314,6 +347,8 @@ def capture(port_name, output_root, timeout):
     capture_dir = output_root / datetime.now().strftime("capture_%Y%m%d_%H%M%S_%f")
     capture_dir.mkdir(parents=True, exist_ok=False)
 
+    report_timing(data, capture_dir)
+    
     print("Odebrano, zapisuję pliki...", flush=True)
     fs_dec = data["sample_rate"] // data["decimation"]
 
