@@ -11,6 +11,8 @@
 #include "config_file_ICS43434.h"
 #include "ics_43434.h"
 #include "dsp_coeff_speech_n_audio.h"
+#include "esp_cpu.h"
+#include "sdkconfig.h"
 
 #define CAPTURE_SECONDS 10U
 #define DECIMATION_FACTOR 3U
@@ -31,7 +33,8 @@ enum
     FRAME_DONE = 5,
     FRAME_ERROR = 6,
     FRAME_HPF = 7,
-    FRAME_STATS = 8
+    FRAME_STATS = 8,
+    FRAME_TIMING = 9,
 };
 
 static dsp_decimator_t s_decimator;
@@ -103,6 +106,13 @@ static void put_u32_le(uint8_t *buffer, uint32_t value)
     buffer[2] = (uint8_t)(value >> 16);
     buffer[3] = (uint8_t)(value >> 24);
 }
+
+static void put_u64_le(uint8_t *buffer, uint64_t value)
+{
+    put_u32_le(buffer, (uint32_t)value);
+    put_u32_le(buffer + 4, (uint32_t)(value >> 32));
+}
+
 
 static esp_err_t wait_for_capture_start(void)
 {
@@ -201,13 +211,18 @@ static esp_err_t run_capture(void)
     put_u32_le(metadata, config.sample_rate);
     put_u32_le(metadata + 4, DECIMATION_FACTOR);
     put_u32_le(metadata + 8, (uint32_t)total_samples);
-    uint64_t samples_captured = 0;
+
+     uint64_t samples_captured = 0;
+    uint64_t call_cycles_sum = 0;
+    uint32_t call_cycles_max = 0;
+    dsp_audio_chain_timing_reset();
 
     err = send_frame(FRAME_METADATA, 0, metadata, sizeof(metadata));
     if (err != ESP_OK)
     {
         goto cleanup;
     }
+
 
     while (samples_captured < total_samples)
     {
@@ -220,6 +235,7 @@ static esp_err_t run_capture(void)
         size_t input_count = 0;
         size_t decimated_count = 0;
         size_t output_count = 0;
+        const uint32_t t_call0 = esp_cpu_get_cycle_count();
 
         err = dsp_audio_chain_process(
             &s_decimator,
@@ -245,6 +261,18 @@ static esp_err_t run_capture(void)
         if (input_count == 0 || output_count != decimated_count)
         {
             err = ESP_ERR_INVALID_STATE;
+            goto cleanup;
+        }
+
+        const uint32_t t_call1 = esp_cpu_get_cycle_count();
+        if (err == ESP_OK)
+        {
+            const uint32_t call_c = t_call1 - t_call0;
+            call_cycles_sum += call_c;
+            if (call_c > call_cycles_max) call_cycles_max = call_c;
+        }
+        if (err != ESP_OK)
+        {
             goto cleanup;
         }
 
@@ -307,6 +335,26 @@ cleanup:
         if (err == ESP_OK)
         {
             err = send_frame(FRAME_STATS, 0, stats, sizeof(stats));
+        }
+    }
+    {
+        dsp_chain_timing_t tm;
+        dsp_audio_chain_timing_get(&tm);
+
+        uint8_t t[52];
+        put_u32_le(t +  0, (uint32_t)CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * 1000000U);
+        put_u32_le(t +  4, tm.blocks);
+        put_u32_le(t +  8, call_cycles_max);
+        put_u32_le(t + 12, tm.post_max_cycles);
+        put_u32_le(t + 16, tm.hpf_max_cycles);
+        put_u64_le(t + 20, call_cycles_sum);
+        put_u64_le(t + 28, tm.post_cycles);
+        put_u64_le(t + 36, tm.hpf_cycles);
+        put_u64_le(t + 44, tm.hpf_samples);
+
+        if (err == ESP_OK)
+        {
+            err = send_frame(FRAME_TIMING, 0, t, sizeof(t));
         }
     }
 
