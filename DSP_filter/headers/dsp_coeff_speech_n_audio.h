@@ -7,9 +7,8 @@
 #define P_DECIM_SPEECH_LEN  537
 #define P_DECIM_SPEECH_HALF 269   /* h[0..M], M = (LEN-1)/2 */
 
-#define P_HP_SPEECH_LEN  571
-#define P_HP_SPEECH_HALF 286   /* h[0..M], M = (LEN-1)/2 */
-
+#define P_HP_SPEECH_LEN  625
+#define P_HP_SPEECH_HALF 313   /* h[0..M], M = (LEN-1)/2 */
 
 #define P_HP_AUDIO_LEN  1073
 #define P_HP_AUDIO_HALF 537   /* h[0..M], M = (LEN-1)/2 */

@@ -166,10 +166,10 @@ static esp_err_t initialize_audio_pipeline(ics43434_config_t *config)
 
     err = dsp_ifir_hpf_init(
         &s_highpass,
-        fir_hpi_g_speech_get_half_coefficients(),
+        ifir_hpi_g_speech_get_half_coefficients(),
         P_HPI_SPEECH_NG,
         P_HPI_SPEECH_L,
-        fir_hpi_i_speech_get_half_coefficients(),
+        ifir_hpi_i_speech_get_half_coefficients(),
         P_HPI_SPEECH_NI,
         s_ifir_x_state,
         sizeof(s_ifir_x_state) / sizeof(s_ifir_x_state[0]),

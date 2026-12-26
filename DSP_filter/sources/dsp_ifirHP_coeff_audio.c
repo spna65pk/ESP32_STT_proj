@@ -1,6 +1,6 @@
 #include "dsp_ifirHP_coeff.h"
 
-static const float fir_hpi_g_half[] = {
+static const float ifir_audio_hpi_g_half[] = {
   2.070532817e-05f,
   -2.335853938e-05f,
   -8.900023864e-05f,
@@ -60,7 +60,7 @@ static const float fir_hpi_g_half[] = {
   7.025267991e-02f,
   7.088644693e-02f,
 };
-static const float fir_hpi_i_half[] = {
+static const float ifir_audio_hpi_i_half[] = {
   -1.985100640e-04f,
   -3.255196610e-04f,
   -4.892958898e-04f,
@@ -100,22 +100,22 @@ static const float fir_hpi_i_half[] = {
   4.851488947e-02f,
 };
 
-const float *fir_hpi_g_audio_get_coefficients(void)
+const float *ifir_hpi_g_audio_get_coefficients(void)
 {
-    return fir_hpi_g_half;
+    return ifir_audio_hpi_g_half;
 }
 
-size_t fir_hpi_g_audio_get_coeff_count(void)
+size_t ifir_hpi_g_audio_get_coeff_count(void)
 {
-    return sizeof(fir_hpi_g_half) / sizeof(fir_hpi_g_half[0]);
+    return sizeof(ifir_audio_hpi_g_half) / sizeof(ifir_audio_hpi_g_half[0]);
 }
 
-const float *fir_hpi_i_audio_get_coefficients(void)
+const float *ifir_hpi_i_audio_get_coefficients(void)
 {
-    return fir_hpi_i_half;
+    return ifir_audio_hpi_i_half;
 }
 
-size_t fir_hpi_i_audio_get_coeff_count(void)
+size_t ifir_hpi_i_audio_get_coeff_count(void)
 {
-    return sizeof(fir_hpi_i_half) / sizeof(fir_hpi_i_half[0]);
+    return sizeof(ifir_audio_hpi_i_half) / sizeof(ifir_audio_hpi_i_half[0]);
 }

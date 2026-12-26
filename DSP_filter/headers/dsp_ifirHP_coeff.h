@@ -4,14 +4,14 @@
 #include <stddef.h>
 
 #define P_HPI_SPEECH_SAMPLE_RATE_HZ 16000
-#define P_HPI_SPEECH_L               10
-#define P_HPI_SPEECH_NG              129
-#define P_HPI_SPEECH_NI              45
-#define P_HPI_SPEECH_MG              64
-#define P_HPI_SPEECH_MI              22
-#define P_HPI_SPEECH_DELAY           662
-#define P_HPI_SPEECH_XLEN            4096
-#define P_HPI_SPEECH_SLEN            128
+#define P_HPI_SPEECH_L              15
+#define P_HPI_SPEECH_NG             49
+#define P_HPI_SPEECH_NI             45
+#define P_HPI_SPEECH_MG             24
+#define P_HPI_SPEECH_MI             22
+#define P_HPI_SPEECH_DELAY          382
+#define P_HPI_SPEECH_XLEN           1024
+#define P_HPI_SPEECH_SLEN           64
 
 #define P_HPI_AUDIO_SAMPLE_RATE_HZ   48000
 #define P_HPI_AUDIO_L                20
@@ -23,14 +23,14 @@
 #define P_HPI_AUDIO_XLEN             4096
 #define P_HPI_AUDIO_SLEN             256
 
-const float *fir_hpi_g_speech_get_half_coefficients(void);
-size_t fir_hpi_g_speech_get_half_coeff_count(void);
-const float *fir_hpi_i_speech_get_half_coefficients(void);
-size_t fir_hpi_i_speech_get_coeff_count(void);
+const float *ifir_hpi_g_speech_get_half_coefficients(void);
+size_t ifir_hpi_g_speech_get_half_coeff_count(void);
+const float *ifir_hpi_i_speech_get_half_coefficients(void);
+size_t ifir_hpi_i_speech_get_coeff_count(void);
 
-const float *fir_hpi_g_audio_get_coefficients(void);
-size_t fir_hpi_g_audio_get_coeff_count(void);
-const float *fir_hpi_i_audio_get_coefficients(void);
-size_t fir_hpi_i_audio_get_coeff_count(void);
+const float *ifir_hpi_g_audio_get_coefficients(void);
+size_t ifir_hpi_g_audio_get_coeff_count(void);
+const float *ifir_hpi_i_audio_get_coefficients(void);
+size_t ifir_hpi_i_audio_get_coeff_count(void);
 
 #endif
